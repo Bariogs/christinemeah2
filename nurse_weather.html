@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast - Modern Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .current-weather-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .current-weather-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        
+        .forecast-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .forecast-item:hover {
+            transform: translateX(8px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .weather-icon {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+            transition: transform 0.3s ease;
+        }
+        
+        .weather-icon:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .detail-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .detail-card:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .location-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .temp-display {
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .forecast-icon-small {
+            width: 2rem;
+            height: 2rem;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        .rain-indicator {
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+        }
+
+
+
+        @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+}
+
+.is-refreshing {
+    animation: spin 1s linear infinite;
+}
+
+
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex justify-center items-center">
+
+    <div id="weather-app" class="w-full max-w-7xl glass-effect shadow-2xl rounded-3xl overflow-hidden fade-in-up">
+        <section id="profile-section" class="p-8 bg-gradient-to-br from-purple-50 via-indigo-50 to-blue-50 border-b-4 border-purple-200 relative overflow-hidden" style="display: none;">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-purple-200 rounded-full opacity-20 blur-3xl animate-pulse"></div>
+            <div class="absolute bottom-0 left-0 w-48 h-48 bg-blue-200 rounded-full opacity-20 blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+            
+            <div class="max-w-4xl mx-auto relative z-10">
+                <div class="bg-white rounded-3xl shadow-2xl p-8 border-2 border-purple-100 backdrop-blur-sm">
+                    <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+                        <div class="relative group">
+                            <div class="absolute inset-0 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full blur-xl opacity-50 group-hover:opacity-75 transition-opacity duration-300"></div>
+                            <div class="relative">
+                                <img id="profile-img" alt="User Profile Picture" class="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white shadow-2xl object-cover ring-4 ring-purple-200 group-hover:scale-105 transition-transform duration-300">
+                                <div class="absolute bottom-2 right-2 w-6 h-6 bg-green-500 border-4 border-white rounded-full shadow-lg"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 text-center md:text-left">
+                            <div class="mb-6">
+                                <div class="flex items-center justify-center md:justify-start gap-3 mb-2">
+                                    <h2 class="text-3xl md:text-4xl font-black bg-gradient-to-r from-purple-600 via-blue-600 to-purple-600 bg-clip-text text-transparent">
+                                        User Profile
+                                    </h2>
+                                    <svg class="w-8 h-8 text-purple-600 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <p class="text-gray-500 text-sm font-medium">Welcome back! Here's your information</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-4 border-2 border-purple-200 hover:shadow-lg hover:scale-105 transition-all duration-300">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-xs font-semibold text-purple-600 uppercase tracking-wide mb-1">Full Name</p>
+                                            <p id="profile-name" class="text-gray-900 font-bold text-base truncate"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-4 border-2 border-blue-200 hover:shadow-lg hover:scale-105 transition-all duration-300">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-xs font-semibold text-blue-600 uppercase tracking-wide mb-1">Email</p>
+                                            <p id="profile-email" class="text-gray-900 font-bold text-base truncate"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-4 border-2 border-green-200 hover:shadow-lg hover:scale-105 transition-all duration-300">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-xs font-semibold text-green-600 uppercase tracking-wide mb-1">Location</p>
+                                            <p id="profile-address" class="text-gray-900 font-bold text-base truncate"></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-gradient-to-br from-pink-50 to-pink-100 rounded-2xl p-4 border-2 border-pink-200 hover:shadow-lg hover:scale-105 transition-all duration-300">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 bg-gradient-to-br from-pink-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                            </svg>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-xs font-semibold text-pink-600 uppercase tracking-wide mb-1">Birthdate</p>
+                                            <p id="profile-birthdate" class="text-gray-900 font-bold text-base truncate"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex md:flex-col items-center gap-4">
+                            <button 
+                                id="logout-button"
+                                class="px-6 py-3 bg-gradient-to-r from-red-500 via-red-600 to-pink-600 text-white font-bold rounded-2xl hover:shadow-2xl hover:scale-110 transition-all duration-300 flex items-center gap-2 whitespace-nowrap group relative overflow-hidden"
+                            >
+                                <div class="absolute inset-0 bg-gradient-to-r from-pink-600 to-red-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                <svg class="w-5 h-5 relative z-10 group-hover:rotate-180 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                                <span class="relative z-10">Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+         <button 
+                        id="main-back-button"
+                        onclick="window.location.href='nurse_dashboard.html'"
+                        class="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold rounded-xl hover:shadow-lg hover:scale-105 transition-all duration-300 flex items-center gap-2"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Back to Dashboard
+                    </button>
+
+        <header class="p-8 md:p-10 bg-gradient-to-r from-purple-50 to-blue-50 border-b border-purple-100">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex-1 flex items-center gap-4">
+                    <button 
+                        id="back-button"
+                        class="hidden px-4 py-2 bg-white border-2 border-purple-300 text-purple-600 font-bold rounded-xl hover:bg-purple-50 hover:scale-105 transition-all duration-300 flex items-center gap-2"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                        </svg>
+                        Back
+                    </button>
+                    <div>
+                        <h1 class="text-4xl md:text-5xl font-black location-text mb-2">Weather Forecast</h1>
+                        <p class="text-lg md:text-xl text-gray-600 font-medium flex items-center gap-2" id="location-display">
+                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            Loading...
+                        </p>
+                    </div>
+                    
+                </div>
+               
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+            
+            <div class="lg:col-span-5 p-6 md:p-8 bg-gradient-to-br from-gray-50 to-purple-50"> 
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">7-Day Outlook</h2>
+                    <div class="text-xs font-semibold text-gray-500 bg-white px-3 py-1 rounded-full shadow-sm">Next 6 Days</div>
+                </div>
+                <div id="forecast-list" class="space-y-3 max-h-[600px] overflow-y-auto scrollbar-thin pr-2"> 
+                    <p class="text-center py-8 text-gray-400">Loading forecast data...</p>
+                </div>
+            </div>
+
+            <div id="current-weather-card" class="lg:col-span-7 p-8 md:p-12 current-weather-gradient text-white relative">
+                <p class="text-center py-8 text-white/50">Loading current weather data...</p>
+            </div>
+            
+
+            <div class="flex items-center gap-3 text-gray-600 text-sm md:text-base">
+    <svg id="refresh-icon" class="w-5 h-5 transition-transform duration-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+    </svg>
+    
+    <span class="font-medium">Refreshing in: <span id="refresh-countdown" class="font-bold w-6 inline-block text-left">60</span>s</span>
+</div>
+
+        </main>
+    </div>
+
+    <script>
+        (function() {
+    const CURRENT_USER_DATA_KEY = "currentUserData";
+    const IS_LOGGED_IN_KEY = "isLoggedIn";
+
+    const mockWeatherData = {
+        location: "Rizal, Zamboanga del Norte, Philippines",
+        current: {
+            temp: "32°C",
+            feelsLike: "40°C",
+            condition: "Scattered Thunderstorms", 
+            details: [
+                { label: "Humidity", value: "66%", icon: "droplet" },
+                { label: "Wind", value: "9 mph NE", icon: "wind" },
+                { label: "UV Index", value: "Moderate (4)", icon: "sun-dim" }
+            ],
+            rainChance: "40%" 
+        },
+        forecast: [
+            { condition: "Scattered Thunderstorms", high: "32°C", low: "26°C", icon: "cloud-lightning", precipitation: "40%" },
+            { condition: "Light Rain", high: "31°C", low: "25°C", icon: "cloud-rain", precipitation: "25%" },
+            { condition: "Heavy Thunderstorm", high: "32°C", low: "25°C", icon: "cloud-lightning", precipitation: "45%" },
+            { condition: "Light Rain", high: "32°C", low: "25°C", icon: "cloud-rain", precipitation: "20%" },
+            { condition: "Mostly Cloudy", high: "32°C", low: "26°C", icon: "cloudy", precipitation: "35%" },
+            { condition: "Light Rain", high: "32°C", low: "26°C", icon: "cloud-rain", precipitation: "40%" },
+            { condition: "Light Rain", high: "32°C", low: "26°C", icon: "cloud-rain", precipitation: "40%" }
+        ]
+    };
+
+    let originalWeatherData = null;
+    let currentWeatherData = null;
+
+    const locationWeatherDatabase = {
+        "manila": {
+            location: "Manila, Philippines",
+            current: { temp: "29°C", feelsLike: "35°C", condition: "Partly Cloudy", details: [{ label: "Humidity", value: "75%", icon: "droplet" }, { label: "Wind", value: "12 mph E", icon: "wind" }, { label: "UV Index", value: "High (7)", icon: "sun-dim" }], rainChance: "20%" },
+            forecast: [
+                { condition: "Partly Cloudy", high: "29°C", low: "24°C", icon: "cloud-sun", precipitation: "20%" },
+                { condition: "Mostly Sunny", high: "30°C", low: "25°C", icon: "sun", precipitation: "10%" },
+                { condition: "Light Rain", high: "28°C", low: "24°C", icon: "cloud-rain", precipitation: "30%" },
+                { condition: "Scattered Thunderstorms", high: "29°C", low: "24°C", icon: "cloud-lightning", precipitation: "45%" },
+                { condition: "Partly Cloudy", high: "30°C", low: "25°C", icon: "cloud-sun", precipitation: "15%" },
+                { condition: "Mostly Sunny", high: "31°C", low: "25°C", icon: "sun", precipitation: "10%" },
+                { condition: "Light Rain", high: "29°C", low: "24°C", icon: "cloud-rain", precipitation: "25%" }
+            ]
+        },
+        "cebu": {
+            location: "Cebu City, Philippines",
+            current: { temp: "31°C", feelsLike: "37°C", condition: "Mostly Sunny", details: [{ label: "Humidity", value: "70%", icon: "droplet" }, { label: "Wind", value: "8 mph SE", icon: "wind" }, { label: "UV Index", value: "Very High (9)", icon: "sun-dim" }], rainChance: "15%" },
+            forecast: [
+                { condition: "Mostly Sunny", high: "31°C", low: "26°C", icon: "sun", precipitation: "15%" },
+                { condition: "Partly Cloudy", high: "30°C", low: "25°C", icon: "cloud-sun", precipitation: "20%" },
+                { condition: "Mostly Sunny", high: "32°C", low: "26°C", icon: "sun", precipitation: "10%" },
+                { condition: "Light Rain", high: "29°C", low: "25°C", icon: "cloud-rain", precipitation: "35%" },
+                { condition: "Partly Cloudy", high: "30°C", low: "26°C", icon: "cloud-sun", precipitation: "25%" },
+                { condition: "Mostly Sunny", high: "31°C", low: "26°C", icon: "sun", precipitation: "15%" },
+                { condition: "Scattered Thunderstorms", high: "29°C", low: "25°C", icon: "cloud-lightning", precipitation: "40%" }
+            ]
+        },
+        "davao": {
+            location: "Davao City, Philippines",
+            current: { temp: "30°C", feelsLike: "36°C", condition: "Light Rain", details: [{ label: "Humidity", value: "80%", icon: "droplet" }, { label: "Wind", value: "6 mph NE", icon: "wind" }, { label: "UV Index", value: "Moderate (5)", icon: "sun-dim" }], rainChance: "60%" },
+            forecast: [
+                { condition: "Light Rain", high: "30°C", low: "25°C", icon: "cloud-rain", precipitation: "60%" },
+                { condition: "Heavy Thunderstorm", high: "29°C", low: "24°C", icon: "cloud-lightning", precipitation: "70%" },
+                { condition: "Light Rain", high: "30°C", low: "25°C", icon: "cloud-rain", precipitation: "55%" },
+                { condition: "Mostly Cloudy", high: "31°C", low: "25°C", icon: "cloudy", precipitation: "40%" },
+                { condition: "Light Rain", high: "30°C", low: "25°C", icon: "cloud-rain", precipitation: "50%" },
+                { condition: "Scattered Thunderstorms", high: "29°C", low: "24°C", icon: "cloud-lightning", precipitation: "65%" },
+                { condition: "Light Rain", high: "30°C", low: "25°C", icon: "cloud-rain", precipitation: "55%" }
+            ]
+        }
+    };
+
+    function getDynamicWeatherData(baseData) {
+        const weatherData = JSON.parse(JSON.stringify(baseData)); 
+        const dynamicForecast = [];
+        const today = new Date();
+
+        for (let i = 0; i < weatherData.forecast.length; i++) {
+            const date = new Date(today);
+            date.setDate(today.getDate() + i); 
+
+            const dayString = date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            const dayLabel = i === 0 ? `${dayString.split(',')[0].trim()} (${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}) (Today)` : dayString;
+            
+            dynamicForecast.push({
+                ...weatherData.forecast[i], 
+                day: dayLabel
+            });
+        }
+        
+        weatherData.forecast = dynamicForecast;
+        return weatherData;
+    }
+
+    function getIconSvg(iconName, className = 'w-16 h-16') {
+        let path;
+        switch (iconName) {
+            case 'cloudy': path = '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'; break;
+            case 'sun': path = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'; break;
+            case 'cloud-sun': path = '<path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/><circle cx="12" cy="12" r="3.5"/><path d="M15.5 10H17a4.5 4.5 0 0 1 0 9h-1.5"/>'; break;
+            case 'cloud-rain': path = '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m16 14-2 6"/><path d="M8 14l2 6"/><path d="m12 16-2 6"/>'; break;
+            case 'cloud-lightning': path = '<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>'; break;
+            case 'droplet': path = '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>'; break;
+            case 'wind': path = '<path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>'; break;
+            case 'sun-dim': path = '<circle cx="12" cy="12" r="4"/><path d="M12 3v1"/><path d="M12 20v1"/><path d="m5.64 5.64.7.7"/><path d="m17.66 17.66.7.7"/><path d="M3 12h1"/><path d="M20 12h1"/><path d="m5.64 18.36.7-.7"/><path d="m17.66 6.34.7-.7"/>'; break;
+            case 'thermometer': path = '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>'; break;
+            default: path = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>'; break;
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" class="${className} weather-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+    }
+
+    function getIconNameFromCondition(condition) {
+        condition = condition.toLowerCase();
+        if (condition.includes('thunderstorm') || condition.includes('tstorm')) return 'cloud-lightning';
+        if (condition.includes('rain') || condition.includes('drizzle')) return 'cloud-rain';
+        if (condition.includes('cloudy') && (condition.includes('sun') || condition.includes('clear'))) return 'cloud-sun';
+        if (condition.includes('clear') || condition.includes('sun') && !condition.includes('cloudy')) return 'sun';
+        if (condition.includes('cloudy') || condition.includes('overcast')) return 'cloudy';
+        return 'cloudy';
+    }
+
+    function renderCurrentWeather(current, forecast) {
+        const card = document.getElementById('current-weather-card');
+        const mainIconName = getIconNameFromCondition(current.condition);
+        const mainIconSvg = getIconSvg(mainIconName, 'w-32 h-32 text-white');
+
+        const currentDetails = [
+            { label: "Feels Like", value: current.feelsLike, icon: "thermometer", color: 'text-orange-200' },
+            { label: "Rain Chance", value: current.rainChance, icon: "cloud-rain", color: 'text-blue-200' },
+            ...current.details
+        ];
+
+        const todayForecast = forecast[0];
+        if (todayForecast) {
+            currentDetails.splice(2, 0, { 
+                label: "High/Low", 
+                value: `${todayForecast.high}/${todayForecast.low}`, 
+                icon: "thermometer", 
+                color: 'text-green-200' 
+            });
+        }
+        
+        const detailsHtml = currentDetails.map(detail => `
+            <div class="detail-card rounded-2xl p-4 flex items-center space-x-3">
+                <div class="${detail.color || 'text-white'}">${getIconSvg(detail.icon, 'w-8 h-8')}</div>
+                <div>
+                    <p class="font-bold text-xl text-white">${detail.value}</p>
+                    <p class="text-white/70 text-sm font-medium">${detail.label}</p>
+                </div>
+            </div>
+        `).join('');
+
+        card.innerHTML = `
+            <div class="relative z-10">
+                <div class="flex flex-col items-center text-center mb-8">
+                    <p class="text-lg font-semibold text-white/80 mb-1">Current Weather</p>
+                    <p class="text-base font-medium text-white/70">${todayForecast.day}</p>
+                </div>
+                
+                <div class="flex flex-col items-center mb-8">
+                    <div class="mb-6">
+                        ${mainIconSvg}
+                    </div>
+                    <p class="text-8xl md:text-9xl font-black temp-display mb-4">${current.temp}</p>
+                    <p class="text-2xl md:text-3xl font-semibold text-white/95">${current.condition}</p>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-10">
+                    ${detailsHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderForecast(forecast) {
+        const list = document.getElementById('forecast-list');
+        list.innerHTML = ''; 
+
+        const remainingForecast = forecast.slice(1);
+
+        remainingForecast.forEach((day, index) => {
+            const iconSvg = getIconSvg(getIconNameFromCondition(day.condition), 'forecast-icon-small text-purple-600'); 
+            
+            const parts = day.day.split(',');
+            const displayDay = parts.length > 1 ? parts[0].trim() : day.day.split('(')[0].trim();
+
+            list.innerHTML += `
+                <div class="forecast-item bg-white rounded-2xl shadow-md p-4 border border-purple-100" style="animation-delay: ${index * 0.1}s">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4 flex-1">
+                            ${iconSvg}
+                            <div class="flex-1">
+                                <p class="font-bold text-gray-900 text-base mb-1">${displayDay}</p>
+                                <p class="text-sm text-gray-600 font-medium">${day.condition}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="rain-indicator">${day.precipitation}</div>
+                            <div class="text-right min-w-[80px]">
+                                <span class="font-black text-gray-900 text-lg">${day.high}</span>
+                                <span class="text-gray-400 text-base font-semibold" style="margin-left: 5px;">${day.low}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function updateWeatherDisplay(weatherData) {
+        document.getElementById('location-display').innerHTML = `
+            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            ${weatherData.location}
+        `;
+        
+        renderCurrentWeather(weatherData.current, weatherData.forecast); 
+        renderForecast(weatherData.forecast);
+
+        const weatherApp = document.getElementById('weather-app');
+        weatherApp.style.opacity = '0.7';
+        setTimeout(() => {
+            weatherApp.style.opacity = '1';
+        }, 200);
+    }
+
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'fixed top-6 right-6 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-4 rounded-2xl shadow-2xl z-50 flex items-center gap-3 fade-in-up';
+        notification.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span class="font-semibold">${message}</span>
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-20px)';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+    
+    function loadUserProfile() {
+        if (localStorage.getItem(IS_LOGGED_IN_KEY) !== "true") {
+            console.warn("User is not logged in. Showing default layout.");
+            return null;
+        }
+
+        const userDataString = localStorage.getItem(CURRENT_USER_DATA_KEY);
+        const profileSection = document.getElementById("profile-section");
+        const logoutButton = document.getElementById("logout-button");
+        const profileToggleButton = document.getElementById("profile-toggle-button");
+
+        if (userDataString) {
+            const userData = JSON.parse(userDataString);
+            console.log("User Data Received:", userData);
+
+            if (document.getElementById("profile-img")) document.getElementById("profile-img").src = userData.profilePic || 'https://via.placeholder.com/150';
+            if (document.getElementById("profile-name")) document.getElementById("profile-name").textContent = userData.name || 'N/A';
+            if (document.getElementById("profile-address")) document.getElementById("profile-address").textContent = userData.address || 'N/A';
+            if (document.getElementById("profile-email")) document.getElementById("profile-email").textContent = userData.email || 'N/A';
+            if (document.getElementById("profile-birthdate") && userData.birthdate) document.getElementById("profile-birthdate").textContent = userData.birthdate || 'N/A';
+
+            if (profileToggleButton) {
+                profileToggleButton.classList.remove('hidden'); 
+                
+                profileToggleButton.addEventListener('click', () => {
+                    if (profileSection.style.display === "none" || profileSection.style.display === "") {
+                        profileSection.style.display = "block";
+                    } else {
+                        profileSection.style.display = "none";
+                    }
+                });
+            }
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        localStorage.removeItem(CURRENT_USER_DATA_KEY);
+                        localStorage.removeItem(IS_LOGGED_IN_KEY); 
+                        
+                        showNotification('Logged out successfully!');
+                        
+                        setTimeout(function() {
+                            window.location.href = 'login.html'; 
+                        }, 1000);
+                    }
+                });
+            }
+
+            return userData.address || null;
+
+        } else {
+            console.error("No user data found in localStorage.");
+            return null;
+        }
+    }
+    
+    function initializeApp() {
+        const userAddress = loadUserProfile();
+
+        let initialLocationKey = null;
+        if (userAddress) {
+            initialLocationKey = userAddress.trim().toLowerCase().split(',')[0].split(' ')[0];
+        }
+
+        if (initialLocationKey && locationWeatherDatabase[initialLocationKey]) {
+            originalWeatherData = getDynamicWeatherData(locationWeatherDatabase[initialLocationKey]);
+            showNotification(`Loaded weather for your location: ${locationWeatherDatabase[initialLocationKey].location}`);
+        } else {
+            originalWeatherData = getDynamicWeatherData(mockWeatherData);
+        }
+        
+        currentWeatherData = originalWeatherData;
+        updateWeatherDisplay(currentWeatherData);
+
+        const searchInput = document.getElementById('location-search');
+        const searchButton = document.getElementById('search-button');
+        const backButton = document.getElementById('back-button');
+
+        function performSearch() {
+            const searchValue = searchInput.value.trim().toLowerCase();
+            if (searchValue) {
+                let newWeatherData = null;
+                
+                if (locationWeatherDatabase[searchValue]) {
+                    newWeatherData = getDynamicWeatherData(locationWeatherDatabase[searchValue]);
+                } else {
+                    const locationName = searchValue.charAt(0).toUpperCase() + searchValue.slice(1);
+                    newWeatherData = getDynamicWeatherData({
+                        location: `${locationName}, Search Mock`,
+                        current: {
+                            temp: "28°C", feelsLike: "33°C", condition: "Partly Cloudy",
+                            details: [{ label: "Humidity", value: "65%", icon: "droplet" }, { label: "Wind", value: "10 mph E", icon: "wind" }, { label: "UV Index", value: "Moderate (6)", icon: "sun-dim" }],
+                            rainChance: "30%"
+                        },
+                        forecast: [
+                            { condition: "Partly Cloudy", high: "28°C", low: "24°C", icon: "cloud-sun", precipitation: "30%" },
+                            { condition: "Light Rain", high: "27°C", low: "23°C", icon: "cloud-rain", precipitation: "40%" },
+                            { condition: "Mostly Sunny", high: "29°C", low: "24°C", icon: "sun", precipitation: "20%" },
+                            { condition: "Scattered Thunderstorms", high: "28°C", low: "23°C", icon: "cloud-lightning", precipitation: "50%" },
+                            { condition: "Partly Cloudy", high: "28°C", low: "24°C", icon: "cloud-sun", precipitation: "35%" },
+                            { condition: "Light Rain", high: "27°C", low: "23°C", icon: "cloud-rain", precipitation: "45%" },
+                            { condition: "Mostly Cloudy", high: "28°C", low: "24°C", icon: "cloudy", precipitation: "30%" }
+                        ]
+                    });
+                }
+
+                currentWeatherData = newWeatherData;
+                updateWeatherDisplay(currentWeatherData);
+                
+                backButton.classList.remove('hidden');
+                backButton.classList.add('flex');
+                
+                searchInput.value = '';
+                showNotification(`Weather loaded for ${currentWeatherData.location}`);
+            }
+        }
+
+        function goBack() {
+            currentWeatherData = originalWeatherData;
+            updateWeatherDisplay(currentWeatherData);
+            
+            backButton.classList.add('hidden');
+            backButton.classList.remove('flex');
+            
+            showNotification('Returned to original location');
+        }
+
+        searchButton.addEventListener('click', performSearch);
+        backButton.addEventListener('click', goBack);
+        
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeApp);
+
+})();
+    </script>
+</body>
+</html>

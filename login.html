@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Health Center - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-section h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .logo-section p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: fadeInUp 0.6s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .auth-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .auth-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .auth-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: #f7fafc;
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #334155;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .file-upload-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .file-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 3px solid #e2e8f0;
+        }
+
+        .file-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-input-area {
+            flex: 1;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #f7fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .file-input-label:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .file-input-label .icon {
+            margin-right: 8px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            display: block;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .conditional-fields {
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        .conditional-fields.show {
+            display: block;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 1000px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 30px 25px;
+            }
+
+            .logo-section h1 {
+                font-size: 24px;
+            }
+
+            .file-upload-wrapper {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+<body>
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo">🏥</div>
+            <h1>School Health Center</h1>
+            <p>Login or create your account</p>
+        </div>
+
+        <div class="auth-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('login')">Login</button>
+                <button class="tab" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <div id="loginForm" class="form-container active">
+                <form>
+                    <div class="form-group">
+                        <label class="form-label" for="login_email">Email Address</label>
+                        <input type="email" id="login_email" name="email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="login_password">Password</label>
+                        <input type="password" id="login_password" name="password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" name="login" class="submit-btn">Login to Account</button>
+                </form>
+            </div>
+
+            <div id="signupForm" class="form-container">
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="user_type">I am a</label>
+                        <select name="user_type" id="user_type" class="form-select" onchange="toggleSignupForm()" required>
+                            <option value="" disabled selected>Select User Type</option>
+                            <option value="student">Student</option>
+                            <option value="nurse">Nurse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Profile Picture (Optional)</label>
+                        <div class="file-upload-wrapper">
+                            <div class="file-preview" id="imagePreview">👤</div>
+                            <div class="file-input-area">
+                                <label for="profile_pic" class="file-input-label">
+                                    <span class="icon">📷</span> <span>Choose Photo</span>
+                                </label>
+                                <input type="file" name="profile_pic" id="profile_pic" accept="image/*" onchange="previewImage(event)">
+                                <span class="file-name" id="fileName">No file chosen</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signup_name">Full Name</label>
+                        <input type="text" id="signup_name" name="name" class="form-input" placeholder="Juan Dela Cruz" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signup_email">Email Address</label>
+                        <input type="email" id="signup_email" name="email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signup_password">Password</label>
+                        <input type="password" id="signup_password" name="password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    <div id="student_fields" class="conditional-fields">
+                        <div class="form-group">
+                            <label class="form-label" for="school_id">School ID</label>
+                            <input type="text" id="school_id" name="school_id" class="form-input" placeholder="COL-001">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="year_course">Year / Course</label>
+                            <input type="text" id="year_course" name="year_course" class="form-input" placeholder="4th Year - BSIT">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="block_section">Block / Section</label>
+                            <input type="text" id="block_section" name="block_section" class="form-input" placeholder="Block A">
+                        </div>
+                    </div>
+                    <div id="nurse_fields" class="conditional-fields">
+                        <div class="form-group">
+                            <label class="form-label" for="license_no">License Number</label>
+                            <input type="text" id="license_no" name="license_no" class="form-input" placeholder="RN-123456">
+                        </div>
+                    </div>
+                    <button type="submit" name="signup" class="submit-btn">Create Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const conditionalFields = {
+            'student': ['school_id', 'year_course', 'block_section'],
+            'nurse': ['license_no']
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.form-container').forEach(f => f.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tab + 'Form').classList.add('active');
+            document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+        }
+
+        function toggleSignupForm() {
+            const userType = document.getElementById('user_type').value;
+            document.querySelectorAll('.conditional-fields').forEach(div => div.classList.remove('show'));
+            
+            Object.values(conditionalFields).flat().forEach(id => {
+                document.getElementById(id)?.removeAttribute('required');
+            });
+
+            if (userType) {
+                const targetDiv = document.getElementById(`${userType}_fields`);
+                if (targetDiv) {
+                    targetDiv.classList.add('show');
+                    conditionalFields[userType].forEach(id => {
+                        document.getElementById(id)?.setAttribute('required', 'required');
+                    });
+                }
+            }
+        }
+        
+        function validateConditionalFields() {
+            const userType = document.getElementById('user_type').value;
+            if (!userType) return true;
+
+            for (const fieldId of conditionalFields[userType]) {
+                const input = document.getElementById(fieldId);
+                if (input && !input.value.trim()) {
+                    alert(`Please fill in the required field: ${input.previousElementSibling.textContent}`);
+                    input.focus();
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function previewImage(event) {
+            const [file] = event.target.files;
+            if (file) {
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Preview">`;
+                document.getElementById('fileName').textContent = file.name;
+            }
+        }
+        
+        async function handleSignup(event) {
+            event.preventDefault();
+            if (!validateConditionalFields()) return;
+
+            const toBase64 = file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+
+            const userType = document.getElementById('user_type').value;
+            const profilePicFile = document.getElementById('profile_pic').files[0];
+            let profilePicData = null;
+
+            if (profilePicFile) {
+                profilePicData = await toBase64(profilePicFile);
+            }
+            
+            const userData = {
+                userType: userType,
+                name: document.getElementById('signup_name').value,
+                email: document.getElementById('signup_email').value,
+                profilePic: profilePicData
+            };
+
+            if (userType === 'student') {
+                userData.schoolId = document.getElementById('school_id').value;
+                userData.yearCourse = document.getElementById('year_course').value;
+                userData.blockSection = document.getElementById('block_section').value;
+                localStorage.setItem('currentUser', JSON.stringify(userData));
+                window.location.href = 'user.html';
+            } else if (userType === 'nurse') {
+                userData.licenseNo = document.getElementById('license_no').value;
+                localStorage.setItem('currentUser', JSON.stringify(userData));
+                window.location.href = 'nurse_dashboard.html';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleSignupForm();
+        });
+    </script>
+</body>
+</html>

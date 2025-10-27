@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Appointments - Health Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .page-header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .page-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            background: #f7fafc;
+            color: #4a5568;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .back-btn:hover {
+            background: #edf2f7;
+            color: #667eea;
+            transform: translateX(-5px);
+        }
+
+        .alert-success {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #10b981;
+            animation: slideDown 0.4s ease;
+        }
+
+        .alert-success.show {
+            display: flex;
+        }
+
+        .alert-success-icon {
+            width: 50px;
+            height: 50px;
+            background: #d1fae5;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #059669;
+        }
+
+        .alert-success-content h3 {
+            color: #065f46;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .alert-success-content p {
+            color: #047857;
+            font-size: 14px;
+        }
+
+        .medicine-stock-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .medicine-stock-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .medicine-stock-header h3 {
+            font-size: 16px;
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        .medicine-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .medicine-tag {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+            color: #4c51bf;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .appointments-grid {
+            display: grid;
+            gap: 25px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .appointment-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .appointment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .student-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .detail-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #64748b;
+            background: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .detail-badge strong {
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .reason-section {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .reason-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #92400e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .reason-text {
+            color: #78350f;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .consultation-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-select,
+        .form-input {
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-select:focus,
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            grid-column: 1 / -1;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 20px;
+            padding: 80px 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            color: #1a202c;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 25px;
+            }
+
+            .page-header-content {
+                flex-direction: column;
+            }
+
+            .consultation-form {
+                grid-template-columns: 1fr;
+            }
+
+            .student-details {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .appointment-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div class="page-header-content">
+                <div class="page-icon">📅</div>
+                <div class="page-title">
+                    <h1>Student Appointments</h1>
+                    <p>Manage pending consultations and provide treatment</p>
+                </div>
+            </div>
+            <button class="back-btn" onclick="goBack()">
+                <span>←</span>
+                <span>Back to Dashboard</span>
+            </button>
+        </div>
+
+        <div class="alert-success" id="successAlert">
+            <div class="alert-success-icon">✓</div>
+            <div class="alert-success-content">
+                <h3>Consultation Completed Successfully!</h3>
+                <p>The student's appointment has been recorded and medicine stock updated.</p>
+            </div>
+        </div>
+
+        <div class="medicine-stock-card">
+            <div class="medicine-stock-header">
+                <span style="font-size: 20px;">💊</span>
+                <h3>Available Medicines in Stock</h3>
+            </div>
+            <div class="medicine-tags" id="medicineTags"></div>
+        </div>
+
+        <div id="appointmentsContainer"></div>
+    </div>
+
+    <script>
+        const medicineStock = [
+            'Paracetamol',
+            'Ibuprofen',
+            'Amoxicillin',
+            'Cetirizine',
+            'Antacid',
+            'Vitamin C',
+            'Cough Syrup',
+            'Antiseptic',
+            'Bandages'
+        ];
+
+        let appointments = [
+            {
+                id: 1,
+                name: 'Maria Santos',
+                schoolId: '2024-00123',
+                yearCourse: '3rd Year BSCS',
+                blockSection: 'Section A',
+                reason: 'Experiencing severe headache and dizziness since this morning. Need medical attention.'
+            },
+            {
+                id: 2,
+                name: 'Juan Dela Cruz',
+                schoolId: '2024-00456',
+                yearCourse: '2nd Year BSIT',
+                blockSection: 'Section B',
+                reason: 'Stomach pain and nausea after eating lunch. Feeling weak and uncomfortable.'
+            },
+            {
+                id: 3,
+                name: 'Pedro Reyes',
+                schoolId: '2024-00789',
+                yearCourse: '4th Year BSCE',
+                blockSection: 'Section C',
+                reason: 'Minor cut on left hand from laboratory equipment. Needs wound cleaning and dressing.'
+            }
+        ];
+
+        function renderMedicines() {
+            const container = document.getElementById('medicineTags');
+            
+            if (medicineStock.length === 0) {
+                container.innerHTML = '<span style="color: #94a3b8; font-size: 14px;">No medicines currently in stock</span>';
+            } else {
+                container.innerHTML = medicineStock.map(medicine => 
+                    `<span class="medicine-tag"><span>✓</span>${medicine}</span>`
+                ).join('');
+            }
+        }
+
+        function renderAppointments() {
+            const container = document.getElementById('appointmentsContainer');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <h3>All Caught Up!</h3>
+                        <p>There are no pending appointments at the moment.</p>
+                    </div>
+                `;
+            } else {
+                const medicineOptions = medicineStock.map(med => 
+                    `<option value="${med}">${med}</option>`
+                ).join('');
+                
+                container.innerHTML = `
+                    <div class="appointments-grid">
+                        ${appointments.map(appointment => `
+                            <div class="appointment-card" data-id="${appointment.id}">
+                                <div class="appointment-header">
+                                    <div class="student-info">
+                                        <div class="student-name">${appointment.name}</div>
+                                        <div class="student-details">
+                                            <span class="detail-badge">
+                                                <span>🆔</span>
+                                                <strong>${appointment.schoolId}</strong>
+                                            </span>
+                                            <span class="detail-badge">
+                                                <span>📚</span>
+                                                <span>${appointment.yearCourse}</span>
+                                            </span>
+                                            <span class="detail-badge">
+                                                <span>👥</span>
+                                                <span>${appointment.blockSection}</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="reason-section">
+                                    <div class="reason-label">Reason for Visit</div>
+                                    <div class="reason-text">${appointment.reason}</div>
+                                </div>
+
+                                <form class="consultation-form" onsubmit="handleSubmit(event, ${appointment.id})">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <span>💊</span>
+                                            <span>Medicine</span>
+                                        </label>
+                                        <select name="medicine_name" class="form-select" required>
+                                            <option value="">Select medicine</option>
+                                            ${medicineOptions}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <span>📊</span>
+                                            <span>Quantity</span>
+                                        </label>
+                                        <input type="number" name="quantity_given" class="form-input" placeholder="Enter qty" min="1" required>
+                                    </div>
+
+                                    <div class="form-group full-width">
+                                        <label class="form-label">
+                                            <span>📝</span>
+                                            <span>Instructions / Notes</span>
+                                        </label>
+                                        <input type="text" name="nurse_note" class="form-input" placeholder="e.g., Take 3 times a day after meals" required>
+                                    </div>
+
+                                    <button type="submit" class="submit-btn">
+                                        ✓ Complete Consultation
+                                    </button>
+                                </form>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function handleSubmit(event, appointmentId) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const medicine = form.medicine_name.value;
+            const quantity = form.quantity_given.value;
+            const note = form.nurse_note.value;
+            
+            appointments = appointments.filter(app => app.id !== appointmentId);
+            
+            showSuccessAlert();
+            renderAppointments();
+            
+            setTimeout(() => {
+                hideSuccessAlert();
+            }, 5000);
+        }
+
+        function showSuccessAlert() {
+            const alert = document.getElementById('successAlert');
+            alert.classList.add('show');
+        }
+
+        function hideSuccessAlert() {
+            const alert = document.getElementById('successAlert');
+            alert.classList.remove('show');
+        }
+
+        function goBack() {
+            window.location.href = 'nurse_dashboard.html';
+        }
+
+        renderMedicines();
+        renderAppointments();
+    </script>
+</body>
+</html>

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultation History & Reports</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .page-header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .page-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            background: #f7fafc;
+            color: #4a5568;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #edf2f7;
+            color: #667eea;
+            transform: translateX(-5px);
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            cursor: pointer;
+            border: none;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .stats-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-content h3 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 3px;
+        }
+
+        .stat-content p {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .data-table th {
+            padding: 18px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: white;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid #f1f5f9;
+            transition: all 0.3s;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .data-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .data-table td {
+            padding: 20px 16px;
+            color: #334155;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        .student-name {
+            font-weight: 600;
+            color: #1a202c;
+        }
+
+        .date-cell {
+            color: #64748b;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .id-badge {
+            background: #f0f4ff;
+            color: #4c51bf;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-block;
+        }
+
+        .reason-cell {
+            max-width: 250px;
+            line-height: 1.5;
+        }
+
+        .medicine-cell {
+            font-weight: 600;
+            color: #059669;
+        }
+
+        .quantity-cell {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .note-cell {
+            max-width: 300px;
+            line-height: 1.5;
+            color: #475569;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            color: #1a202c;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content h2 {
+            font-size: 24px;
+            color: #1a202c;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .modal-content p {
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn-cancel {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .modal-btn-confirm {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .modal-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 25px;
+            }
+
+            .page-header-content {
+                flex-direction: column;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .table-wrapper {
+                overflow-x: scroll;
+            }
+
+            .data-table {
+                min-width: 1000px;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+
+            .modal-buttons {
+                flex-direction: column;
+            }
+
+            .modal-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div class="page-header-content">
+                <div class="page-icon">📋</div>
+                <div class="page-title">
+                    <h1>Consultation History & Reports</h1>
+                    <p>Complete records of all student consultations</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="download-btn" id="downloadBtn" onclick="showConfirmModal(event)">
+                    <span>⬇</span>
+                    <span>Download CSV</span>
+                </button>
+                <a href="nurse_dashboard.html" class="back-btn">
+                    <span>←</span>
+                    <span>Back to Dashboard</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3 id="totalConsultations">0</h3>
+                    <p>Total Consultations</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <h3 id="completedRecords">0</h3>
+                    <p>Completed Records</p>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">📅</div>
+                <div class="stat-content">
+                    <h3 id="dateRange">No Data</h3>
+                    <p>Date Range</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-wrapper">
+                <table class="data-table" id="historyTable">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Student Name</th>
+                            <th>School ID</th>
+                            <th>Year/Course</th>
+                            <th>Section</th>
+                            <th>Reason</th>
+                            <th>Medicine</th>
+                            <th>Qty</th>
+                            <th>Nurse Instructions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <div class="empty-state-icon">📭</div>
+                <h3>No Consultation Records</h3>
+                <p>There are no completed consultations in the history yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-icon">⚠️</div>
+            <h2>Confirm Download & Clear</h2>
+            <p>This will download the CSV file and <strong>permanently delete all records</strong> from the history table. This action cannot be undone. Are you sure you want to continue?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="hideConfirmModal()">Cancel</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmDownload()">Download & Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const consultationHistory = [
+            {
+                date: '2025-10-15T10:30:00',
+                name: 'Maria Santos',
+                schoolId: 'COL-2021-001',
+                yearCourse: '4th Year - BSIT',
+                section: 'Block A',
+                reason: 'Headache and mild fever',
+                medicine: 'Paracetamol',
+                quantity: 2,
+                note: 'Advised to rest and drink plenty of water. Follow up if symptoms persist.'
+            },
+            {
+                date: '2025-10-16T14:15:00',
+                name: 'Juan Dela Cruz',
+                schoolId: 'COL-2022-045',
+                yearCourse: '3rd Year - BSCS',
+                section: 'Block B',
+                reason: 'Stomach ache after lunch',
+                medicine: 'Buscopan',
+                quantity: 1,
+                note: 'Possible food intolerance. Monitor diet and return if pain continues.'
+            },
+            {
+                date: '2025-10-17T09:00:00',
+                name: 'Ana Reyes',
+                schoolId: 'COL-2023-089',
+                yearCourse: '2nd Year - BSBA',
+                section: 'Block C',
+                reason: 'Allergic reaction to dust',
+                medicine: 'Antihistamine',
+                quantity: 1,
+                note: 'Keep environment clean. May need allergy testing if reactions are frequent.'
+            },
+            {
+                date: '2025-10-18T11:45:00',
+                name: 'Carlos Rivera',
+                schoolId: 'COL-2021-134',
+                yearCourse: '4th Year - BSEE',
+                section: 'Block A',
+                reason: 'Minor cut on hand from workshop',
+                medicine: 'Betadine, Gauze',
+                quantity: 1,
+                note: 'Wound cleaned and dressed. Change dressing daily. Watch for signs of infection.'
+            },
+            {
+                date: '2025-10-19T15:30:00',
+                name: 'Sofia Martinez',
+                schoolId: 'COL-2022-067',
+                yearCourse: '3rd Year - BSN',
+                section: 'Block D',
+                reason: 'Dizziness and fatigue',
+                medicine: 'Vitamin B Complex',
+                quantity: 3,
+                note: 'Possible anemia. Recommended blood test. Ensure adequate rest and nutrition.'
+            }
+        ];
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { month: 'short', day: 'numeric', year: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
+
+        function loadConsultationHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (consultationHistory.length === 0) {
+                document.querySelector('.table-wrapper').style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            consultationHistory.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="date-cell">
+                        ${formatDate(record.date)}<br>
+                        <small style="color: #94a3b8;">${formatTime(record.date)}</small>
+                    </td>
+                    <td class="student-name">${record.name}</td>
+                    <td><span class="id-badge">${record.schoolId}</span></td>
+                    <td>${record.yearCourse}</td>
+                    <td>${record.section}</td>
+                    <td class="reason-cell">${record.reason}</td>
+                    <td class="medicine-cell">${record.medicine}</td>
+                    <td class="quantity-cell">${record.quantity}</td>
+                    <td class="note-cell">${record.note}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            updateStatistics();
+        }
+
+        function updateStatistics() {
+            document.getElementById('totalConsultations').textContent = consultationHistory.length;
+            document.getElementById('completedRecords').textContent = consultationHistory.length;
+            
+            if (consultationHistory.length > 0) {
+                const dates = consultationHistory.map(r => new Date(r.date));
+                const earliest = new Date(Math.min(...dates));
+                const latest = new Date(Math.max(...dates));
+                
+                const dateRange = `${formatDate(earliest)} - ${formatDate(latest)}`;
+                document.getElementById('dateRange').textContent = dateRange;
+            }
+        }
+
+        function showConfirmModal(event) {
+            event.preventDefault();
+            document.getElementById('confirmModal').style.display = 'block';
+        }
+
+        function hideConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+
+        function confirmDownload() {
+            downloadCSV();
+            
+            consultationHistory.length = 0;
+            
+            setTimeout(() => {
+                hideConfirmModal();
+                location.reload();
+            }, 1000);
+        }
+
+        function downloadCSV() {
+            const headers = ['Date', 'Time', 'Student Name', 'School ID', 'Year/Course', 'Section', 'Reason', 'Medicine', 'Quantity', 'Nurse Instructions'];
+            
+            const csvContent = [
+                headers.join(','),
+                ...consultationHistory.map(record => [
+                    formatDate(record.date),
+                    formatTime(record.date),
+                    `"${record.name}"`,
+                    record.schoolId,
+                    `"${record.yearCourse}"`,
+                    record.section,
+                    `"${record.reason}"`,
+                    `"${record.medicine}"`,
+                    record.quantity,
+                    `"${record.note}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `consultation_history_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        document.getElementById('confirmModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                hideConfirmModal();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadConsultationHistory);
+    </script>
+</body>
+</html>

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Inventory Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 35px 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .page-header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .page-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .page-title h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            background: #f7fafc;
+            color: #4a5568;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #edf2f7;
+            color: #667eea;
+            transform: translateX(-5px);
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeInLeft 0.6s ease;
+            height: fit-content;
+        }
+
+        .inventory-card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeInRight 0.6s ease;
+        }
+
+        .card-title {
+            font-size: 22px;
+            color: #1a202c;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            font-size: 14px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            color: #334155;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .inventory-table thead {
+            background: #f7fafc;
+        }
+
+        .inventory-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .inventory-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .inventory-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+        .inventory-table td {
+            padding: 20px 16px;
+            color: #1e293b;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .inventory-table tbody tr {
+            transition: all 0.3s;
+        }
+
+        .inventory-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .medicine-name {
+            font-weight: 600;
+            color: #1a202c;
+            font-size: 15px;
+        }
+
+        .stock-number {
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .stock-bar-container {
+            width: 100%;
+            max-width: 200px;
+        }
+
+        .stock-bar {
+            background: #f1f5f9;
+            border-radius: 10px;
+            height: 24px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stock-level {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+            transition: width 0.6s ease;
+            border-radius: 10px;
+        }
+
+        .stock-low {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .stock-medium {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .stock-high {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .add-stock-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        .add-stock-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            color: #1a202c;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .close-btn {
+            background: #f1f5f9;
+            color: #64748b;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #e2e8f0;
+            color: #1a202c;
+        }
+
+        .medicine-display {
+            background: #f7fafc;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .medicine-display label {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .medicine-display .value {
+            color: #1a202c;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            color: #64748b;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 100px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                order: 1;
+            }
+
+            .inventory-card {
+                order: 2;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 25px;
+            }
+
+            .page-header-content {
+                flex-direction: column;
+            }
+
+            .page-title h1 {
+                font-size: 24px;
+            }
+
+            .inventory-table {
+                font-size: 13px;
+            }
+
+            .inventory-table th,
+            .inventory-table td {
+                padding: 12px 10px;
+            }
+
+            .stock-bar-container {
+                max-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-header-content">
+                <div class="page-icon">💊</div>
+                <div class="page-title">
+                    <h1>Medicine Inventory Management</h1>
+                    <p>Add new medicines and monitor stock levels</p>
+                </div>
+            </div>
+            <a href="nurse_dashboard.html" class="back-btn">
+                <span>←</span>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Add Medicine Form -->
+            <div class="form-card">
+                <h2 class="card-title">Add New Medicine</h2>
+                
+                <div id="alertMessage" class="alert">
+                    <span id="alertIcon"></span>
+                    <span id="alertText"></span>
+                </div>
+
+                <form id="addMedicineForm">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Medicine Name</label>
+                        <input type="text" id="name" name="name" class="form-input" placeholder="e.g., Paracetamol 500mg" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="stock_max">Maximum Stock</label>
+                        <input type="number" id="stock_max" name="stock_max" class="form-input" placeholder="Enter maximum quantity" min="1" required>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Add Medicine</button>
+                </form>
+            </div>
+
+            <!-- Current Inventory -->
+            <div class="inventory-card">
+                <h2 class="card-title">Current Stock Inventory</h2>
+                
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th>Current</th>
+                            <th>Maximum</th>
+                            <th>Stock Level</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Sample data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="addStockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <span>📦</span>
+                    <span>Add Stock</span>
+                </h3>
+                <button type="button" class="close-btn" onclick="closeModal()">×</button>
+            </div>
+
+            <div class="medicine-display">
+                <label>Medicine Name</label>
+                <div class="value" id="modalMedicineName"></div>
+            </div>
+
+            <div class="medicine-display">
+                <label>Current Stock</label>
+                <div class="value" id="modalCurrentStock"></div>
+            </div>
+
+            <form id="addStockForm">
+                <input type="hidden" id="hiddenMedicineName">
+                
+                <div class="form-group">
+                    <label class="form-label" for="stock_to_add">Quantity to Add</label>
+                    <input type="number" id="stock_to_add" name="stock_to_add" class="form-input" placeholder="Enter quantity" min="1" required>
+                </div>
+
+                <button type="submit" class="submit-btn">Add Stock</button>
+            </form>
+        </div>
+    </div>
+
+<script>
+    // Define the key for localStorage
+    const STORAGE_KEY = 'medicineInventory';
+
+    // Function to load inventory from localStorage
+    function loadInventory() {
+        const storedInventory = localStorage.getItem(STORAGE_KEY);
+        // Parse the stored JSON or return an empty array if nothing is stored
+        return storedInventory ? JSON.parse(storedInventory) : [];
+    }
+
+    // Function to save inventory to localStorage
+    function saveInventory() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+    }
+
+    // Initialize inventory by loading from storage
+    let inventory = loadInventory();
+
+    let currentMedicineIndex = -1;
+
+    function renderInventory() {
+        const tbody = document.getElementById('inventoryTableBody');
+        tbody.innerHTML = '';
+
+        if (inventory.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <p>No medicines in inventory yet</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        inventory.forEach((item, index) => {
+            const percentage = item.max > 0 ? Math.round((item.current / item.max) * 100) : 0;
+            let statusClass = 'stock-high';
+            if (percentage < 20) statusClass = 'stock-low';
+            else if (percentage < 50) statusClass = 'stock-medium';
+
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td class="medicine-name">
+                    ${item.name}
+                    <button type="button" class="add-stock-btn" onclick="openModal(${index})">+</button>
+                </td>
+                <td class="stock-number">${item.current}</td>
+                <td class="stock-number">${item.max}</td>
+                <td>
+                    <div class="stock-bar-container">
+                        <div class="stock-bar">
+                            <div class="stock-level ${statusClass}" style="width: ${percentage}%;">
+                                ${percentage}%
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function showAlert(message, type) {
+        const alert = document.getElementById('alertMessage');
+        const icon = document.getElementById('alertIcon');
+        const text = document.getElementById('alertText');
+        
+        // Ensure the elements exist before trying to access them
+        if (!alert || !icon || !text) {
+             console.error('Alert elements not found.');
+             return;
+        }
+
+        alert.className = `alert alert-${type} show`;
+        icon.textContent = type === 'success' ? '✓' : '✕';
+        text.textContent = message;
+
+        setTimeout(() => {
+            alert.classList.remove('show');
+        }, 3000);
+    }
+
+    document.getElementById('addMedicineForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const name = document.getElementById('name').value.trim();
+        const stockMax = parseInt(document.getElementById('stock_max').value);
+
+        // Input validation
+        if (!name || isNaN(stockMax) || stockMax <= 0) {
+            showAlert('Please enter a valid medicine name and a maximum stock greater than 0.', 'error');
+            return;
+        }
+
+        // Check if medicine already exists
+        const exists = inventory.some(item => item.name.toLowerCase() === name.toLowerCase());
+        
+        if (exists) {
+            showAlert('Medicine already exists in inventory', 'error');
+            return;
+        }
+
+        inventory.push({
+            name: name,
+            current: 0,
+            max: stockMax
+        });
+
+        // ⭐ Save to localStorage after adding
+        saveInventory(); 
+        
+        showAlert('Medicine added successfully!', 'success');
+        this.reset();
+        renderInventory();
+    });
+
+    function openModal(index) {
+        currentMedicineIndex = index;
+        const item = inventory[index];
+        
+        document.getElementById('modalMedicineName').textContent = item.name;
+        document.getElementById('modalCurrentStock').textContent = `${item.current} / ${item.max}`;
+        document.getElementById('stock_to_add').value = '';
+        document.getElementById('addStockModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('addStockModal').classList.remove('active');
+        currentMedicineIndex = -1;
+    }
+
+    document.getElementById('addStockForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const stockToAdd = parseInt(document.getElementById('stock_to_add').value);
+
+        // Input validation
+        if (isNaN(stockToAdd) || stockToAdd <= 0) {
+            showAlert('Please enter a valid amount to add (must be greater than 0).', 'error');
+            return;
+        }
+        
+        if (currentMedicineIndex >= 0) {
+            const item = inventory[currentMedicineIndex];
+            const newStock = item.current + stockToAdd;
+            
+            if (newStock > item.max) {
+                showAlert(`Cannot add ${stockToAdd} units. Maximum capacity is ${item.max}. Available space: ${item.max - item.current}`, 'error');
+                return;
+            }
+            
+            item.current = newStock;
+
+            // ⭐ Save to localStorage after updating stock
+            saveInventory(); 
+
+            showAlert(`Successfully added ${stockToAdd} units to ${item.name}`, 'success');
+            renderInventory();
+            closeModal();
+        }
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('addStockModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+    // Initial render
+    // The inventory is loaded before this, so it will show saved data
+    renderInventory();
+</script>
+</body>
+</html>

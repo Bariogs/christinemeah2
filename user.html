@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Health Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 3px solid #f0f4ff;
+            flex-shrink: 0;
+        }
+
+        .profile-pic img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-pic-default {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .profile-info h1 {
+            font-size: 28px;
+            color: #1a202c;
+            margin-bottom: 5px;
+        }
+
+        .profile-info p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            color: #1a202c;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+
+        .info-item {
+            margin-bottom: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #1a202c;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .link-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #f7fafc;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #4a5568;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .link-item:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .link-icon {
+            font-size: 24px;
+            margin-right: 12px;
+        }
+
+        .appointment-form {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            color: #1a202c;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-section {
+                flex-direction: column;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="profile-section">
+                <div class="profile-pic" id="profile-pic-container">
+                </div>
+                <div class="profile-info">
+                    <h1>Welcome, <span id="welcome-name">Student</span></h1>
+                    <p>Student Portal - Health Center</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Your Information</h2>
+                <div class="info-item">
+                    <div class="info-label">Full Name</div>
+                    <div class="info-value" id="info-name"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">School ID</div>
+                    <div class="info-value" id="info-school-id"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Year & Course</div>
+                    <div class="info-value" id="info-year-course"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Block Section</div>
+                    <div class="info-value" id="info-block-section"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Quick Actions</h2>
+                <div class="quick-links">
+                    <a href="history.html" class="link-item">
+                        <span class="link-icon">📋</span>
+                        <span>View Appointment History</span>
+                       
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="appointment-form" id="appointment-form">
+            <h2 style="margin-bottom: 20px; color: #1a202c;">Request New Appointment</h2>
+            <form onsubmit="submitAppointment(event)">
+                <div class="form-group">
+                    <label for="reason" class="form-label">Reason for Visit *</label>
+                    <textarea name="reason" id="reason" rows="5" placeholder="Please describe your symptoms..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">Submit Appointment Request</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample user data - in a real app this would come from your backend/database
+        const sampleUserData = {
+            name: 'Juan Dela Cruz',
+            schoolId: '2021-12345',
+            yearCourse: '3rd Year - BS Computer Science',
+            blockSection: 'Block A - Section 1',
+            userType: 'student',
+            profilePic: null
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Try to get user data from localStorage, otherwise use sample data
+            let userData = JSON.parse(localStorage.getItem('currentUser'));
+            
+            // If no user data exists, use sample data
+            if (!userData) {
+                userData = sampleUserData;
+            }
+
+            // Populate header
+            document.getElementById('welcome-name').textContent = userData.name;
+            
+            const profilePicContainer = document.getElementById('profile-pic-container');
+            if (userData.profilePic) {
+                profilePicContainer.innerHTML = `<img src="${userData.profilePic}" alt="Profile Picture">`;
+            } else {
+                const initial = userData.name ? userData.name.charAt(0).toUpperCase() : '?';
+                profilePicContainer.innerHTML = `<div class="profile-pic-default">${initial}</div>`;
+            }
+
+            // Populate info card
+            document.getElementById('info-name').textContent = userData.name || 'N/A';
+            document.getElementById('info-school-id').textContent = userData.schoolId || 'N/A';
+            document.getElementById('info-year-course').textContent = userData.yearCourse || 'N/A';
+            document.getElementById('info-block-section').textContent = userData.blockSection || 'N/A';
+        });
+
+        function logout() {
+            // Clear user data from localStorage
+            localStorage.removeItem('currentUser');
+            // Redirect to login page
+            window.location.href = 'login.html';
+        }
+
+        function submitAppointment(event) {
+            event.preventDefault();
+            const reason = document.getElementById('reason').value;
+            
+            // Here you would normally send this to your backend
+            alert('Appointment request submitted successfully!\n\nReason: ' + reason);
+            
+            // Clear the form
+            document.getElementById('reason').value = '';
+        }
+    </script>
+</body>
+</html>
